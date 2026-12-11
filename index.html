@@ -26,6 +26,15 @@
       </div>
     </div>
     <script>
+      ["requestFullscreen", "webkitRequestFullscreen"].forEach(function (name) {
+        var original = Element.prototype[name];
+        if (!original) return;
+        Element.prototype[name] = function () {
+          var result = original.apply(this, arguments);
+          if (result && result.catch) result.catch(function (e) { console.warn("Fullscreen request refused: " + e); });
+          return result;
+        };
+      });
       var canvas = document.querySelector("#unity-canvas");
 
       function unityShowBanner(msg, type) {
